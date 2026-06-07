@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexGen Enterprise Cloud</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#0f1117;
+--bg2:#161b27;
+--bg3:#1e2535;
+--border:#2a3146;
+--text:#e8eaf0;
+--muted:#7b8299;
+--accent:#4f8ef7;
+--accent2:#34d399;
+--accent3:#f59e0b;
+--accent4:#f87171;
+--sidebar-w:220px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;font-size:14px}
+.sidebar{width:var(--sidebar-w);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:10}
+.logo{padding:20px 18px 16px;border-bottom:1px solid var(--border)}
+.logo-title{font-size:15px;font-weight:600;color:var(--text);letter-spacing:0.3px}
+.logo-sub{font-size:10px;color:var(--accent);letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+.nav-section{padding:16px 10px 8px;font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;padding-left:14px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:8px;margin:2px 8px;cursor:pointer;color:var(--muted);transition:all 0.15s;font-size:13px}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:rgba(79,142,247,0.12);color:var(--accent);font-weight:500}
+.nav-item svg{width:16px;height:16px;flex-shrink:0;opacity:0.8}
+.sidebar-bottom{margin-top:auto;padding:16px;border-top:1px solid var(--border)}
+.cloud-badge{background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.25);border-radius:8px;padding:10px 12px}
+.cloud-badge-title{font-size:11px;color:#f87171;font-weight:500}
+.cloud-badge-sub{font-size:10px;color:var(--muted);margin-top:2px}
+.cloud-badge-link{font-size:10px;color:var(--accent);margin-top:6px;display:block;text-decoration:none}
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 28px;height:56px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:5}
+.hamburger{width:20px;height:14px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;opacity:0.6}
+.hamburger span{display:block;height:2px;background:var(--text);border-radius:1px}
+.search{flex:1;max-width:320px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:7px 12px;color:var(--text);font-size:13px;font-family:inherit;outline:none}
+.search::placeholder{color:var(--muted)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.secure-btn{display:flex;align-items:center;gap:6px;background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.2);border-radius:20px;padding:6px 14px;color:var(--accent2);font-size:12px;cursor:pointer;font-family:inherit}
+.secure-btn svg{width:13px;height:13px}
+.user-info{display:flex;align-items:center;gap:8px}
+.user-name{text-align:right}
+.user-name-main{font-size:13px;font-weight:500;color:var(--text)}
+.user-name-role{font-size:11px;color:var(--muted)}
+.avatar{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#4f8ef7,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:white}
+.content{padding:28px;flex:1}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px}
+.page-title{font-size:22px;font-weight:600;color:var(--text)}
+.page-sub{font-size:13px;color:var(--muted);margin-top:4px}
+.header-actions{display:flex;gap:10px}
+.btn{padding:8px 16px;border-radius:8px;font-size:13px;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:6px;font-weight:500;transition:all 0.15s}
+.btn-ghost{background:var(--bg3);border:1px solid var(--border);color:var(--muted)}
+.btn-ghost:hover{color:var(--text);border-color:var(--text)}
+.btn-primary{background:var(--accent);border:none;color:white}
+.btn-primary:hover{background:#3d7be0}
+.btn svg{width:14px;height:14px}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px 20px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.stat-card.blue::before{background:var(--accent)}
+.stat-card.green::before{background:var(--accent2)}
+.stat-card.amber::before{background:var(--accent3)}
+.stat-card.red::before{background:var(--accent4)}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px}
+.stat-value{font-size:26px;font-weight:600;color:var(--text);font-family:'DM Mono',monospace;line-height:1}
+.stat-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 8px;border-radius:4px;margin-top:10px;font-weight:500}
+.stat-badge.up{background:rgba(52,211,153,0.1);color:var(--accent2)}
+.stat-badge.neutral{background:rgba(79,142,247,0.1);color:var(--accent)}
+.stat-badge.warn{background:rgba(245,158,11,0.1);color:var(--accent3)}
+.charts-row{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:24px}
+.chart-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px}
+.chart-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px}
+.chart-title{font-size:14px;font-weight:500;color:var(--text)}
+.chart-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.year-select{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:4px 10px;color:var(--muted);font-size:12px;font-family:inherit;outline:none;cursor:pointer}
+.chart-wrap{position:relative;height:180px}
+.legend{display:flex;gap:16px;margin-top:14px;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.legend-dot{width:8px;height:8px;border-radius:50%}
+.bottom-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.table-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px}
+.table-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.table-title{font-size:14px;font-weight:500;color:var(--text)}
+.table-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;padding:0 0 10px;text-align:left;border-bottom:1px solid var(--border)}
+.data-table td{padding:10px 0;font-size:13px;color:var(--text);border-bottom:1px solid rgba(42,49,70,0.5)}
+.data-table tr:last-child td{border-bottom:none}
+.status-dot{display:inline-flex;align-items:center;gap:5px}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.dot.green{background:var(--accent2)}
+.dot.amber{background:var(--accent3)}
+.dot.blue{background:var(--accent)}
+.activity-list{display:flex;flex-direction:column;gap:0}
+.activity-item{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid rgba(42,49,70,0.5)}
+.activity-item:last-child{border-bottom:none}
+.activity-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.activity-icon.blue{background:rgba(79,142,247,0.12)}
+.activity-icon.green{background:rgba(52,211,153,0.12)}
+.activity-icon.amber{background:rgba(245,158,11,0.12)}
+.activity-icon svg{width:14px;height:14px}
+.activity-content{}
+.activity-title{font-size:13px;color:var(--text);line-height:1.4}
+.activity-time{font-size:11px;color:var(--muted);margin-top:2px}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="logo">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" width="16" height="16"><path d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+      </div>
+      <div>
+        <div class="logo-title">NexGen</div>
+        <div class="logo-sub">Enterprise Cloud</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-section">Asosiy Menyu</div>
+  <div class="nav-item active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    Boshqaruv Paneli
+  </div>
+  <div class="nav-item">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+    Ombor (WMS)
+  </div>
+  <div class="nav-item">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+    Buyurtmalar (ERP)
+  </div>
+  <div class="nav-item">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+    Mijozlar (CRM)
+  </div>
+
+  <div class="nav-section">Hisobotlar</div>
+  <div class="nav-item">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    Analitika
+  </div>
+  <div class="nav-item">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M12 2v2M12 20v2M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41M2 12h2M20 12h2"/></svg>
+    Sozlamalar
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="cloud-badge">
+      <div class="cloud-badge-title">Bulut Holati</div>
+      <div class="cloud-badge-sub">AWS O'rnatilgan</div>
+      <a href="#" class="cloud-badge-link">Batafsil →</a>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div class="hamburger"><span></span><span></span><span></span></div>
+    <input type="text" class="search" placeholder="Qidirish...">
+    <div class="topbar-right">
+      <button class="secure-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Xavfsiz Ulanish
+      </button>
+      <div class="user-info">
+        <div class="user-name">
+          
+          
+        </div>
+        <div class="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" width="16" height="16"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Xush kelibsiz!</div>
+        <div class="page-sub">Sizning biznesingiz bugun qanday ishlamoqda?</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-ghost">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          Eksport
+        </button>
+        <button class="btn btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Yangi Mahsulot
+        </button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card blue">
+        <div class="stat-label">Umumiy Tushum</div>
+        <div class="stat-value">458.5M</div>
+        <div class="stat-badge up">↑ 12.5% o'sish</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Buyurtmalar</div>
+        <div class="stat-value">3</div>
+        <div class="stat-badge neutral">Faol</div>
+      </div>
+      <div class="stat-card amber">
+        <div class="stat-label">Mijozlar</div>
+        <div class="stat-value">3</div>
+        <div class="stat-badge up">↑ 4.1%</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-label">Logistika</div>
+        <div class="stat-value">85%</div>
+        <div class="stat-badge warn">Optimal</div>
+      </div>
+    </div>
+
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Sotuvlar Dinamikasi</div>
+            <div class="chart-sub">Oxirgi 6 oylik natijalar</div>
+          </div>
+          <select class="year-select"><option>2024 yil</option><option>2023 yil</option></select>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="salesChart"></canvas>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>Tushum</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--accent2)"></div>Buyurtmalar</div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Ombor Taqsimoti</div>
+            <div class="chart-sub">Kategoriyalar bo'yicha</div>
+          </div>
+        </div>
+        <div class="chart-wrap" style="height:160px;display:flex;align-items:center;justify-content:center">
+          <canvas id="donutChart" style="max-height:160px"></canvas>
+        </div>
+        <div class="legend" style="justify-content:center">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>Erkaklar</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--accent2)"></div>Ayollar</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--accent3)"></div>Bolalar</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-row">
+      <div class="table-card">
+        <div class="table-header">
+          <div>
+            <div class="table-title">So'nggi Buyurtmalar</div>
+            <div class="table-sub">ERP tizimidan</div>
+          </div>
+        </div>
+        <table class="data-table">
+          <thead><tr>
+            <th>ID</th><th>Mahsulot</th><th>Miqdor</th><th>Holat</th>
+          </tr></thead>
+          <tbody>
+            <tr><td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)">#ORD-001</td><td>Ko'ylak (M)</td><td>150 dona</td><td><span class="status-dot"><span class="dot green"></span>Yetkazildi</span></td></tr>
+            <tr><td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)">#ORD-002</td><td>Shim (L)</td><td>80 dona</td><td><span class="status-dot"><span class="dot amber"></span>Jarayonda</span></td></tr>
+            <tr><td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)">#ORD-003</td><td>Kurtka (XL)</td><td>45 dona</td><td><span class="status-dot"><span class="dot blue"></span>Tayyorlanmoqda</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header">
+          <div>
+            <div class="table-title">Tizim Faoliyati</div>
+            <div class="table-sub">Real vaqt hodisalari</div>
+          </div>
+        </div>
+        <div class="activity-list">
+          <div class="activity-item">
+            <div class="activity-icon blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div class="activity-content">
+              <div class="activity-title">CI/CD pipeline muvaffaqiyatli</div>
+              <div class="activity-time">2 daqiqa oldin · Deploy v2.4.1</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent2)" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="activity-content">
+              <div class="activity-title">Yangi buyurtma #ORD-004 qabul qilindi</div>
+              <div class="activity-time">15 daqiqa oldin · CRM orqali</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon amber">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent3)" stroke-width="2"><path d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+            </div>
+            <div class="activity-content">
+              <div class="activity-title">AWS autoscaling ishga tushdi</div>
+              <div class="activity-time">1 soat oldin · CPU 70% chegara</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const salesCtx = document.getElementById('salesChart').getContext('2d');
+new Chart(salesCtx, {
+  type: 'line',
+  data: {
+    labels: ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyn'],
+    datasets: [
+      {
+        label: 'Tushum',
+        data: [320, 380, 290, 450, 410, 458],
+        borderColor: '#4f8ef7',
+        backgroundColor: 'rgba(79,142,247,0.08)',
+        fill: true,
+        tension: 0.4,
+        pointRadius: 4,
+        pointBackgroundColor: '#4f8ef7',
+        pointBorderColor: '#161b27',
+        pointBorderWidth: 2
+      },
+      {
+        label: 'Buyurtmalar',
+        data: [1, 2, 1, 3, 2, 3],
+        borderColor: '#34d399',
+        backgroundColor: 'rgba(52,211,153,0.06)',
+        fill: true,
+        tension: 0.4,
+        pointRadius: 4,
+        pointBackgroundColor: '#34d399',
+        pointBorderColor: '#161b27',
+        pointBorderWidth: 2,
+        yAxisID: 'y2'
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: {mode: 'index', intersect: false},
+    plugins: {legend: {display: false}, tooltip: {
+      backgroundColor: '#1e2535',
+      borderColor: '#2a3146',
+      borderWidth: 1,
+      titleColor: '#e8eaf0',
+      bodyColor: '#7b8299',
+      padding: 10
+    }},
+    scales: {
+      x: {grid: {color: 'rgba(42,49,70,0.5)'}, ticks: {color: '#7b8299', font: {size: 11}}},
+      y: {grid: {color: 'rgba(42,49,70,0.5)'}, ticks: {color: '#7b8299', font: {size: 11}}},
+      y2: {display: false}
+    }
+  }
+});
+
+const donutCtx = document.getElementById('donutChart').getContext('2d');
+new Chart(donutCtx, {
+  type: 'doughnut',
+  data: {
+    labels: ['Erkaklar', 'Ayollar', 'Bolalar'],
+    datasets: [{
+      data: [42, 38, 20],
+      backgroundColor: ['#4f8ef7', '#34d399', '#f59e0b'],
+      borderColor: '#161b27',
+      borderWidth: 3,
+      hoverOffset: 4
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '68%',
+    plugins: {
+      legend: {display: false},
+      tooltip: {
+        backgroundColor: '#1e2535',
+        borderColor: '#2a3146',
+        borderWidth: 1,
+        titleColor: '#e8eaf0',
+        bodyColor: '#7b8299',
+        padding: 10
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
